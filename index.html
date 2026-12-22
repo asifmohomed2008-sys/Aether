@@ -114,7 +114,8 @@ function addMessage(text,type){
  chat.scrollTop=chat.scrollHeight;
 }
 
-function sendMessage(){
+
+async function sendMessage(){
  const text=input.value.trim();
  if(!text)return;
 
@@ -124,21 +125,45 @@ function sendMessage(){
 
  const language=document.getElementById("language").value;
 
- setTimeout(()=>{
-  let reply;
-  if(language==="Tamil"){
-   reply="வணக்கம் Aasif! நான் AETHER. இது எனது முதல் prototype. அடுத்த கட்டத்தில் உண்மையான AI brain இணைப்போம்!";
-  }else if(language==="Tanglish"){
-   reply="Hey Aasif! Naan AETHER. Idhu en first prototype! Next step-la real AI brain connect pannuvom!";
-  }else{
-   reply="Hello Aasif! I'm AETHER. My first interface is working! Next, we'll connect my actual AI brain.";
+ const loadingId="aether-loading-"+Date.now();
+ addMessage("AETHER is thinking...","bot");
+
+ try {
+  const response=await fetch(
+   "https://aether-brain.asifmohomed2008.workers.dev/chat",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+     message:text,
+     language:language
+    })
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Connection failed");
   }
-  addMessage(reply,"bot");
- },500);
+
+  addMessage(data.reply,"bot");
+
+ }catch(error){
+  addMessage(
+   "AETHER connection error: "+error.message,
+   "bot"
+  );
+ }
 }
 
 input.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
+ if(e.key==="Enter" && !e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
 });
 </script>
 </body>
